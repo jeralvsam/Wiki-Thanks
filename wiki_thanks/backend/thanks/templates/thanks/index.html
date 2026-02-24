@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WikiThanks</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* ===== Premium Design Tokens ===== */
+        :root {
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --primary-glow: rgba(139, 92, 246, 0.4);
+            --bg-dark: #020617;
+            --bg-card: rgba(30, 41, 59, 0.5);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes meshGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(139, 92, 246, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .user-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+        /* Subtle Background Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1100px;
+            margin: 0 auto 80px;
+            animation: fadeIn 0.8s ease-out;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px var(--primary-glow));
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #fff 30%, var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-btn {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 12px 28px;
+            border-radius: 100px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .login-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        /* ===== Hero ===== */
+        .hero {
+            text-align: center;
+            max-width: 850px;
+            margin: 0 auto 60px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 6vw, 68px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #c4b5fd, #8b5cf6, #6d28d9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 48px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* ===== Search Box ===== */
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .search-box {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 10px;
+            border-radius: 24px;
+            display: flex;
+            width: 100%;
+            max-width: 680px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+            transition: all 0.4s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px var(--primary), 0 30px 60px -12px rgba(139, 92, 246, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 15px 24px;
+            font-size: 18px;
+            color: white;
+            outline: none;
+            font-weight: 500;
+        }
+
+        .search-box input::placeholder {
+            color: #475569;
+        }
+
+        .search-box button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 32px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box button:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* ===== Results Table Card ===== */
+        .results-section {
+            max-width: 1050px;
+            margin: 80px auto 40px;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        .table-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 40px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.7);
+        }
+
+        .table-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--text-main);
+        }
+
+        .table-title i {
+            color: var(--primary);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 260px;
+            color: var(--text-dim);
+            gap: 16px;
+        }
+
+        .empty-state i {
+            width: 64px;
+            height: 64px;
+            opacity: 0.2;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            display: none;
+        }
+
+        th {
+            text-align: left;
+            padding: 20px;
+            font-weight: 600;
+            color: var(--text-dim);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 24px 20px;
+            font-size: 15px;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        tr {
+            transition: all 0.3s ease;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+            color: white;
+        }
+
+        td:first-child {
+    font-weight: 600;
+    color: var(--primary-light);
+}
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--primary-light);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .thank-btn {
+            background: linear-gradient(135deg, var(--primary), #6d28d9);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);
+        }
+
+        .thank-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .thank-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ===== Toast Notification ===== */
+        #toast {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: #1e293b;
+            color: white;
+            padding: 18px 28px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid var(--primary);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            opacity: 0;
+            transform: translateX(50px) scale(0.9);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            body { padding: 20px 15px; }
+            .header { margin-bottom: 40px; }
+            .hero h1 { font-size: 42px; letter-spacing: -1px; }
+            .table-card { padding: 24px 16px; border-radius: 24px; }
+            .search-box { flex-direction: column; padding: 12px; gap: 10px; }
+            .search-box button { width: 100%; height: 50px; justify-content: center; }
+            th, td { padding: 16px 12px; font-size: 13px; }
+            .badge { padding: 4px 8px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="logo">
+            <i data-lucide="heart" class="logo-icon"></i>
+            <span>WikiThanks</span>
+        </div>
+        {% if request.session.wiki_logged_in %}
+            <a href="/logout/">
+                <button class="login-btn">Logout</button>
+            </a>
+        {% else %}
+            <button class="login-btn" onclick="loginWithWiki()">
+                Login with Wikipedia
+            </button>
+        {% endif %}
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <h1>Spread <span>Gratitude</span> Across <br>Knowledge</h1>
+        <p>A refined way to honor the individuals who curate and refine the world's most vital encyclopedia.</p>
+
+        <div class="search-container">
+            <div class="search-box">
+                <input id="title" placeholder="Search Wikipedia Article...">
+                <button onclick="analyze()">
+                    <i data-lucide="search" style="width:18px"></i>
+                    Analyze
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-section">
+        <div class="table-card">
+            <div class="table-title">
+                <i data-lucide="users" style="width:24px"></i>
+                Article Contributors
+            </div>
+            
+            <!-- ⭐ Empty State -->
+            <div id="emptyState" class="empty-state">
+                <i data-lucide="file-text"></i>
+                <p>Enter an article title to begin</p>
+            </div>
+
+            <table id="result">
+                <thead>
+                    <tr>
+                        <th>Contributor</th>
+                        <th>Engagement</th>
+                        <th>Latest Revision</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        let currentTitle = "";
+        let editorRevisions = {};
+
+        /* Login */
+        function loginWithWiki() {
+            window.location.href = "/login/";
+        }
+
+        /* Toast */
+        function showToast(msg, icon = 'info') {
+            const toast = document.getElementById("toast");
+            toast.innerHTML = `<i data-lucide="${icon}" style="width:18px"></i> ${msg}`;
+            lucide.createIcons();
+            toast.classList.add("show");
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 4000);
+        }
+
+        /* Analyze */
+        function analyze() {
+            const titleInput = document.getElementById("title");
+            const title = titleInput.value;
+            if (!title) {
+                showToast("Please provide an article title", 'alert-circle');
+                return;
+            }
+
+            showToast("Fetching community data...", 'loader');
+            currentTitle = title;
+            editorRevisions = {};
+
+            fetch(`/get-revisions/?title=${encodeURIComponent(title)}`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById("resultsBody");
+                    tbody.innerHTML = "";
+
+                    document.getElementById("emptyState").style.display = "none";
+
+                    data.editors.forEach((e, index) => {
+                        editorRevisions[e.user] = e.last_rev_id;
+                        const row = document.createElement('tr');
+                        // Staggered animation delay
+                        row.style.animation = `fadeIn 0.5s ease forwards ${index * 0.05}s`;
+                        row.style.opacity = "0";
+                        
+                        row.innerHTML = `
+                            <td>
+    <div class="user-cell">
+        <i data-lucide="user" style="width:14px; opacity:0.5"></i>
+        ${e.user}
+    </div>
+</td>
+                            <td><span class="badge"><i data-lucide="edit-3" style="width:12px"></i> ${e.edits} edits</span></td>
+                            <td style="color: var(--text-dim); font-size: 13px;">${new Date(e.last_edit).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+                            <td>
+                                <button class="thank-btn" onclick="thank('${e.user}')">
+                                    <i data-lucide="heart" style="width:14px"></i>
+                                    Send Thanks
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+
+                    lucide.createIcons();
+                    document.getElementById("result").style.display = "table";
+                    showToast("Article analysis complete", 'check-circle');
+                })
+                .catch(() => {
+                    showToast("Unable to reach Wikipedia servers", 'x-circle');
+                });
+        }
+
+        /* CSRF */
+        function getCSRFToken() {
+            return document.cookie
+                .split("; ")
+                .find(row => row.startsWith("csrftoken="))
+                ?.split("=")[1];
+        }
+
+        /* Thank API */
+        function thank(user) {
+            const rev = editorRevisions[user];
+            if (!rev) {
+                showToast("Revision ID missing", 'x-circle');
+                return;
+            }
+
+            fetch("/send-thank/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": getCSRFToken()
+                },
+                body: `editor=${encodeURIComponent(user)}&title=${encodeURIComponent(currentTitle)}&rev=${encodeURIComponent(rev)}`
+            })
+            .then(res => {
+                if (res.status === 401) {
+                    showToast("Please authenticate with Wikipedia first", 'lock');
+                    return;
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data && data.message) {
+                    showToast(data.message, 'heart');
+                }
+            })
+            .catch(() => {
+                showToast("Transmission error", 'x-octagon');
+            });
+        }
+    </script>
+</body>
+</html>
